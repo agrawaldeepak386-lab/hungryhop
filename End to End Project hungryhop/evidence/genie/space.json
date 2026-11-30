@@ -1,0 +1,200 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "0000000000000000000000000000000a",
+        "question": [
+          "How many orders were placed in August 2026?"
+        ]
+      },
+      {
+        "id": "0000000000000000000000000000000b",
+        "question": [
+          "What share of delivered Instant orders were late?"
+        ]
+      },
+      {
+        "id": "0000000000000000000000000000000c",
+        "question": [
+          "What is the average delivery time in minutes of delivered orders for each delivery class?"
+        ]
+      },
+      {
+        "id": "0000000000000000000000000000000d",
+        "question": [
+          "What was the total value of delivered orders for each customer tier?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "hop.analytics.dim_customer",
+        "description": [
+          "Customer dimension. customer_sk joins fact_orders.customer_sk; gives customer_id, city and tier ('free', 'hop_plus', 'hop_pro')."
+        ]
+      },
+      {
+        "identifier": "hop.analytics.dim_date",
+        "description": [
+          "Calendar dimension. date_key (yyyyMMdd integer) joins fact_orders.placed_date_key; month_start gives the first day of the month (filter August 2026 with month_start = DATE'2026-08-01')."
+        ]
+      },
+      {
+        "identifier": "hop.analytics.dim_restaurant",
+        "description": [
+          "Restaurant dimension. restaurant_sk joins fact_orders.restaurant_sk; gives restaurant_id and name."
+        ]
+      },
+      {
+        "identifier": "hop.analytics.dim_zone",
+        "description": [
+          "Zone dimension. zone_sk joins fact_orders.zone_sk; gives city and zone_type."
+        ]
+      },
+      {
+        "identifier": "hop.analytics.fact_orders",
+        "description": [
+          "One row per clean HungryHop order. Surrogate keys customer_sk, restaurant_sk and zone_sk link to the dimension tables hop.analytics.dim_customer, hop.analytics.dim_restaurant and hop.analytics.dim_zone; placed_date_key is the order date as yyyyMMdd and joins to hop.analytics.dim_date.date_key."
+        ],
+        "column_configs": [
+          {
+            "column_name": "actual_minutes",
+            "description": [
+              "Delivery minutes measured from the accepted event to delivery; only delivered orders have it"
+            ]
+          },
+          {
+            "column_name": "delivery_class",
+            "description": [
+              "'instant' (10 minute promise) or 'standard' (30 to 45 minute promise)"
+            ]
+          },
+          {
+            "column_name": "minutes_past_promise",
+            "description": [
+              "Minutes the delivery went past the promised time; zero or negative means on time"
+            ]
+          },
+          {
+            "column_name": "order_value",
+            "description": [
+              "Order value in rupees"
+            ]
+          },
+          {
+            "column_name": "placed_date_key",
+            "description": [
+              "Date the order was placed as yyyyMMdd integer; join to dim_date.date_key"
+            ]
+          },
+          {
+            "column_name": "status",
+            "description": [
+              "'delivered' or 'cancelled'"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "00000000000000000000000000000001",
+        "content": [
+          "HungryHop business rules for answering order questions:\n",
+          "- Late rules: a delivered order is late when its minutes_past_promise exceeds its delivery class's late threshold. The late threshold is 5 minutes for instant orders and 20 minutes for standard orders. Cancelled orders are never late. Every question about lateness or late rate must use these per-class thresholds.\n",
+          "- Delivery time is measured from the accepted event: use actual_minutes (accepted to delivered), never time counted from placed. Only delivered orders have a delivery time, so exclude cancelled orders from average delivery time and late rate.\n",
+          "- GMV is the total order_value of delivered orders, in rupees. Cancellation rate is cancelled orders divided by all orders.\n",
+          "- fact_orders holds only surrogate keys, so to group or report by city, zone type, customer tier, calendar month or restaurant, join the hop.analytics dimensions: hop.analytics.dim_zone on f.zone_sk = z.zone_sk (gives city, zone_type), hop.analytics.dim_customer on f.customer_sk = c.customer_sk (gives city, tier; tiers are 'free', 'hop_plus', 'hop_pro'), hop.analytics.dim_date on f.placed_date_key = d.date_key (gives full_date, month, month_start; filter a calendar month with month_start = DATE'2026-08-01' for August 2026), and hop.analytics.dim_restaurant on f.restaurant_sk = r.restaurant_sk (gives restaurant_id and name).- Rounding: always round rates and shares (cancellation_rate, late_rate, late_share) to 4 decimal places, and monetary sums to 2 decimal places, exactly like the trusted examples do."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "00000000000000000000000000000011",
+        "question": [
+          "How many orders were placed in August 2026?"
+        ],
+        "sql": [
+          "SELECT count(*) AS orders FROM hop.analytics.fact_orders f JOIN hop.analytics.dim_date d ON f.placed_date_key = d.date_key WHERE d.month_start = DATE'2026-08-01'"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000012",
+        "question": [
+          "What share of delivered Instant orders were late?"
+        ],
+        "sql": [
+          "SELECT round(count_if(f.minutes_past_promise > 5) / count(*), 4) AS late_share FROM hop.analytics.fact_orders f WHERE f.status = 'delivered' AND f.delivery_class = 'instant'"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000013",
+        "question": [
+          "What is the average delivery time in minutes of delivered orders for each delivery class?"
+        ],
+        "sql": [
+          "SELECT f.delivery_class, round(avg(f.actual_minutes), 2) AS avg_delivery_minutes FROM hop.analytics.fact_orders f WHERE f.status = 'delivered' GROUP BY f.delivery_class"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000014",
+        "question": [
+          "What is the late rate of delivered orders in each city?"
+        ],
+        "sql": [
+          "SELECT z.city, round(count_if(f.status = 'delivered' AND f.minutes_past_promise > CASE WHEN f.delivery_class = 'instant' THEN 5 ELSE 20 END) / count_if(f.status = 'delivered'), 4) AS late_rate FROM hop.analytics.fact_orders f JOIN hop.analytics.dim_zone z ON f.zone_sk = z.zone_sk GROUP BY z.city"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000015",
+        "question": [
+          "What is the cancellation rate in each city?"
+        ],
+        "sql": [
+          "SELECT z.city, round(count_if(f.status = 'cancelled') / count(*), 4) AS cancellation_rate FROM hop.analytics.fact_orders f JOIN hop.analytics.dim_zone z ON f.zone_sk = z.zone_sk GROUP BY z.city"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000016",
+        "question": [
+          "What was the total value of delivered orders for each customer tier?"
+        ],
+        "sql": [
+          "SELECT c.tier, round(sum(f.order_value), 2) AS delivered_value FROM hop.analytics.fact_orders f JOIN hop.analytics.dim_customer c ON f.customer_sk = c.customer_sk WHERE f.status = 'delivered' GROUP BY c.tier"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000017",
+        "question": [
+          "How many delivered orders went to each zone type in July 2026?"
+        ],
+        "sql": [
+          "SELECT z.zone_type, count(*) AS delivered_orders FROM hop.analytics.fact_orders f JOIN hop.analytics.dim_zone z ON f.zone_sk = z.zone_sk JOIN hop.analytics.dim_date d ON f.placed_date_key = d.date_key WHERE f.status = 'delivered' AND d.month_start = DATE'2026-07-01' GROUP BY z.zone_type"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000018",
+        "question": [
+          "Which restaurant (restaurant_id) had the most delivered orders?"
+        ],
+        "sql": [
+          "SELECT r.restaurant_id, count(*) AS delivered_orders FROM hop.analytics.fact_orders f JOIN hop.analytics.dim_restaurant r ON f.restaurant_sk = r.restaurant_sk WHERE f.status = 'delivered' GROUP BY r.restaurant_id ORDER BY delivered_orders DESC, r.restaurant_id LIMIT 1"
+        ]
+      },
+      {
+        "id": "00000000000000000000000000000019",
+        "question": [
+          "How many hop_pro customers placed at least one order?"
+        ],
+        "sql": [
+          "SELECT count(DISTINCT c.customer_id) AS customers FROM hop.analytics.fact_orders f JOIN hop.analytics.dim_customer c ON f.customer_sk = c.customer_sk WHERE c.tier = 'hop_pro'"
+        ]
+      }
+    ]
+  }
+}

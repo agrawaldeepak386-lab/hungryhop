@@ -1,0 +1,26 @@
+# This is a Declarative Automation Bundle definition for hungryhop_bundle.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: hungryhop_bundle
+  uuid: 83507f34-1cc3-429b-ac99-894b436c38ab
+
+include:
+  - resources/*.yml
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  catalog:
+    description: The target Unity Catalog (hop_dev or hop_prod)
+
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://dbc-3de2c0ab-4a97.cloud.databricks.com
+    variables:
+      catalog: hop_dev
+  prod:
+    workspace:
+      host: https://dbc-3de2c0ab-4a97.cloud.databricks.com
+    variables:
+      catalog: hop_prod

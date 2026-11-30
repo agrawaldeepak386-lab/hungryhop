@@ -1,0 +1,12 @@
+# The daily HungryHop refresh job: refreshes the silver tables for the target catalog.
+# Deploys as hop_daily_dev and hop_daily_prod.
+
+resources:
+  jobs:
+    hop_daily:
+      name: hop_daily_${bundle.target}
+
+      tasks:
+        - task_key: silver_refresh
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.hop_silver.id}

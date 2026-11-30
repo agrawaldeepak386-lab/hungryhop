@@ -1,0 +1,87 @@
+{
+  "hit_rate_at_5": 0.9444,
+  "mrr": 0.7102,
+  "judges_status": "ran",
+  "judges": {
+    "G01": {
+      "score": 1,
+      "reason": "Answer states all expected facts"
+    },
+    "G02": {
+      "score": 1,
+      "reason": "Answer states the expected fact"
+    },
+    "G03": {
+      "score": 1,
+      "reason": "Answer states all expected facts"
+    },
+    "G04": {
+      "score": 1,
+      "reason": "Answer states the expected fact"
+    },
+    "G05": {
+      "score": 1,
+      "reason": "Answer states the expected fact of Rs 40 base coupon"
+    },
+    "G06": {
+      "score": 1,
+      "reason": "Answer states the expected fact correctly"
+    },
+    "G07": {
+      "score": 1,
+      "reason": "Answer states the expected fact of Rs 60 base coupon"
+    },
+    "G08": {
+      "score": 1,
+      "reason": "Answer states the expected fact of x2 coupon multiplier"
+    },
+    "G09": {
+      "score": 1,
+      "reason": "Answer states all expected facts"
+    },
+    "G10": {
+      "score": 1,
+      "reason": "Answer states 100% refund for cancelled orders when customer is not at fault"
+    },
+    "G11": {
+      "score": 1,
+      "reason": "Answer states the expected fact of 5 to 7 working days"
+    },
+    "G12": {
+      "score": 0,
+      "reason": "does not state the expected facts"
+    },
+    "G13": {
+      "score": 1,
+      "reason": "Answer includes all expected facts"
+    },
+    "G14": {
+      "score": 1,
+      "reason": "Answer states all expected facts"
+    },
+    "G15": {
+      "score": 0,
+      "reason": "includes extra information about HungryHop delivery riders"
+    },
+    "G16": {
+      "score": 1,
+      "reason": "Answer states the expected fact of within 1 hour"
+    },
+    "G17": {
+      "score": 1,
+      "reason": "Answer states all expected facts"
+    },
+    "G18": {
+      "score": 1,
+      "reason": "Answer states all expected facts"
+    },
+    "U01": {
+      "score": 1,
+      "reason": "exactly not in the SOPs"
+    },
+    "U02": {
+      "score": 1,
+      "reason": "exactly not in the SOPs"
+    }
+  }
+}

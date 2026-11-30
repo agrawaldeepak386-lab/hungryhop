@@ -1,0 +1,92 @@
+{
+ "question": "For ORD-50003: was the order late under the right SOP; and what compensation does the customer get?",
+ "attempt": 1,
+ "trace_id": "4f8578f1-8b09-4085-a5e8-a5fb49c595a1",
+ "route": [
+  "data",
+  "policy",
+  "adjudication",
+  "verifier"
+ ],
+ "specialists": {
+  "data": {
+   "facts": {
+    "order_id": "ORD-50003",
+    "status": "delivered",
+    "delivery_class": "standard",
+    "ticket_id": "TKT-50003",
+    "issue_code": "RIDER_DELAY",
+    "promised_minutes": 35,
+    "minutes_past_promise": 22.0,
+    "order_value": 1240.0
+   },
+   "customer_tier": "hop_pro",
+   "tools": [
+    {
+     "name": "hop.genai.lookup_order",
+     "args": {
+      "order_id": "ORD-50003"
+     },
+     "result_excerpt": "[{\"order_id\": \"ORD-50003\", \"status\": \"delivered\", \"delivery_class\": \"standard\", \"ticket_id\": \"TKT-50003\", \"issue_code\": \"RIDER_DELAY\", \"promised_minutes\": 35, \"minutes_past_promise\": 22.0, \"order_value\": 1240.0}]"
+    }
+   ]
+  },
+  "policy": {
+   "cited_chunk_ids": [
+    "04_Late_Delivery_Compensation_Standard::3",
+    "04_Late_Delivery_Compensation_Standard::2",
+    "04_Late_Delivery_Compensation_Standard::1",
+    "04_Late_Delivery_Compensation_Standard::4",
+    "03_Late_Delivery_Compensation_Instant::3",
+    "05_Membership_Tiers_and_Coupon_Scaling::0",
+    "05_Membership_Tiers_and_Coupon_Scaling::1",
+    "05_Membership_Tiers_and_Coupon_Scaling::2",
+    "03_Late_Delivery_Compensation_Instant::4"
+   ],
+   "tools": [
+    {
+     "name": "hop.genai.search_sop",
+     "args": {
+      "query": "When is a Standard order late and what coupon does the customer get?"
+     }
+    },
+    {
+     "name": "hop.genai.search_sop",
+     "args": {
+      "query": "membership tier coupon multiplier hop_plus hop_pro"
+     }
+    }
+   ]
+  },
+  "adjudication": {
+   "verdict": {
+    "reason_code": "LATE_DELIVERY",
+    "delivered": true,
+    "amount": 120.0,
+    "is_late": true,
+    "compensation_type": "COUPON",
+    "fault": "rider"
+   }
+  }
+ },
+ "verifier": {
+  "agrees": true,
+  "decision": {
+   "fault": "rider",
+   "delivered": true,
+   "is_late": true,
+   "compensation_type": "COUPON",
+   "amount": 120.0,
+   "reason_code": "LATE_DELIVERY"
+  }
+ },
+ "verdict": {
+  "reason_code": "LATE_DELIVERY",
+  "delivered": true,
+  "amount": 120.0,
+  "is_late": true,
+  "compensation_type": "COUPON",
+  "fault": "rider"
+ },
+ "final_answer": "Order ORD-50003 was delivered 22.0 minutes past its 35-minute promise, which is late under the Standard SOP (a Standard order is late when it is more than 20 minutes past its promise). The rider was at fault, so the customer gets a coupon of Rs 120 (base Rs 60 x the hop_pro multiplier)."
+}

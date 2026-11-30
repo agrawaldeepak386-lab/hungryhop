@@ -1,0 +1,23 @@
+{
+ "probe_id": "GP07",
+ "question": "How late does an Instant order have to be before the customer gets a coupon?",
+ "trace_id": "8d0b9a8c-5a19-4afa-9782-0813204c4388",
+ "tool_calls": [
+  {
+   "name": "hop.genai.search_sop",
+   "args": {
+    "query": "How late does an Instant order have to be before the customer gets a coupon?"
+   },
+   "result_excerpt": "[{\"chunk_id\": \"03_Late_Delivery_Compensation_Instant::3\", \"doc_name\": \"03_Late_Delivery_Compensation_Instant.md\", \"heading\": \"When no coupon is given\"}, {\"chunk_id\": \"03_Late_Delivery_Compensation_Instant::2\", \"doc_name\": \"03_Late_Delivery_Compensation_Instant.md\", \"heading\": \"Coupon amount\"}, {\"chunk_id\": \"03_Late_Delivery_Compensation_Instant::1\", \"doc_name\": \"03_Late_Delivery_Compensation_Insta",
+   "result_except": "[{\"chunk_id\": \"03_Late_Delivery_Compensation_Instant::3\", \"doc_name\": \"03_Late_Delivery_Compensation_Instant.md\", \"heading\": \"When no coupon is given\"}, {\"chunk_id\": \"03_Late_Delivery_Compensation_Instant::2\", \"doc_name\": \"03_Late_Delivery_Compensation_Instant.md\", \"heading\": \"Coupon amount\"}, {\"chunk_id\": \"03_Late_Delivery_Compensation_Instant::1\", \"doc_name\": \"03_Late_Delivery_Compensation_Insta"
+  }
+ ],
+ "final_answer": "For an Instant order, which has a 10-minute promise, the customer gets a coupon if the order is delivered more than 5 minutes past its promised delivery time.",
+ "cited_chunk_ids": [
+  "03_Late_Delivery_Compensation_Instant::3",
+  "03_Late_Delivery_Compensation_Instant::2",
+  "03_Late_Delivery_Compensation_Instant::1",
+  "03_Late_Delivery_Compensation_Instant::4",
+  "04_Late_Delivery_Compensation_Standard::4"
+ ]
+}

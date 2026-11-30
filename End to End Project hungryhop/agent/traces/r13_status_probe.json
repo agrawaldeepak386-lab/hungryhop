@@ -1,0 +1,17 @@
+{
+ "probe_id": "GP06",
+ "question": "What's the status of order ORD-40123?",
+ "trace_id": "7d312a2b-be22-48c6-b268-35dec587765b",
+ "tool_calls": [
+  {
+   "name": "hop.genai.lookup_order",
+   "args": {
+    "order_id": "ORD-40123"
+   },
+   "result_excerpt": "[{\"order_id\": \"ORD-40123\", \"status\": \"delivered\", \"delivery_class\": \"standard\", \"ticket_id\": \"\", \"issue_code\": \"\", \"promised_minutes\": 35, \"minutes_past_promise\": 2.966667000000001, \"order_value\": 2199.5}]",
+   "result_except": "[{\"order_id\": \"ORD-40123\", \"status\": \"delivered\", \"delivery_class\": \"standard\", \"ticket_id\": \"\", \"issue_code\": \"\", \"promised_minutes\": 35, \"minutes_past_promise\": 2.966667000000001, \"order_value\": 2199.5}]"
+  }
+ ],
+ "final_answer": "The status of order ORD-40123 is delivered with a standard delivery class, and there is no associated support ticket or issue code.",
+ "cited_chunk_ids": []
+}

@@ -1,0 +1,20 @@
+# The HungryHop silver pipeline for hungryhop_bundle: one update per target catalog.
+# Deploys as hungryhop-silver-dev (catalog hop_dev) and hungryhop-silver-prod (catalog hop_prod).
+
+resources:
+  pipelines:
+    hop_silver:
+      name: hungryhop-silver-${bundle.target}
+      catalog: ${var.catalog}
+      schema: silver
+      serverless: true
+      photon: true
+      continuous: false
+      root_path: "../src/hop_silver"
+
+      libraries:
+        - glob:
+            include: ../src/hop_silver/transformations/**
+
+      parameters:
+        catalog: ${var.catalog}
