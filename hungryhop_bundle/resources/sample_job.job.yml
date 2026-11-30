@@ -1,12 +1,25 @@
-# The daily HungryHop refresh job: refreshes the silver tables for the target catalog.
-# Deploys as hop_daily_dev and hop_daily_prod.
-
 resources:
   jobs:
     hop_daily:
       name: hop_daily_${bundle.target}
 
       tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: /Users/deepaksinghal@cyntexa.com/hungryhop/End to End Project hungryhop/R15_Setup_target_catalog
+            base_parameters:
+              catalog: ${var.catalog}
+
         - task_key: silver_refresh
           pipeline_task:
             pipeline_id: ${resources.pipelines.hop_silver.id}
+          depends_on:
+            - task_key: setup
+
+        - task_key: gold_refresh
+          notebook_task:
+            notebook_path: /Users/deepaksinghal@cyntexa.com/hungryhop/End to End Project hungryhop/R4_Gold_orders_enriched
+            base_parameters:
+              catalog: ${var.catalog}
+          depends_on:
+            - task_key: silver_refresh

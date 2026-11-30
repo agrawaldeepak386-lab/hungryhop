@@ -3,44 +3,37 @@ Bundle root: /Users/deepaksinghal@cyntexa.com/hungryhop/hungryhop_bundle
 All commands run with the Databricks CLI from the bundle root.
 
 $ databricks bundle validate --strict -t dev
-Name: hungryhop_bundle
-Target: dev
-Workspace:
-  Host: https://dbc-3de2c0ab-4a97.cloud.databricks.com
-  User: deepaksinghal@cyntexa.com
-  Path: /Workspace/Users/deepaksinghal@cyntexa.com/.bundle/hungryhop_bundle/dev
-
 Validation OK!
 
-$ databricks bundle deploy -t dev --auto-approve
-Uploading bundle files to /Workspace/Users/deepaksinghal@cyntexa.com/.bundle/hungryhop_bundle/dev/files...
-Current Deployment Version: https://dbc-3de2c0ab-4a97.cloud.databricks.com/deployments/4186238793373853?version=1
-Created pipelines.hop_silver
-Created jobs.hop_daily
-Files: 21 uploaded, 0 deleted
-Resources: 2 created, 0 changed, 0 deleted, 0 unchanged
+$ databricks bundle deploy -t dev 
+Current Deployment Version: https://dbc-3de2c0ab-4a97.cloud.databricks.com/deployments/4186238793373853?version=3
+Updated jobs.hop_daily
 
 $ databricks bundle run hop_daily -t dev
-Run URL: https://dbc-3de2c0ab-4a97.cloud.databricks.com/jobs/803114242698310/runs/228896037083273?o=7474644987270626
+Run URL: https://dbc-3de2c0ab-4a97.cloud.databricks.com/jobs/803114242698310/runs/647672369342769?o=7474644987270626
 
-2026-11-30 09:22:24 "hop_daily_dev" RUNNING
-2026-11-30 09:23:23 "hop_daily_dev" TERMINATED SUCCESS
+2026-11-30 12:11:10 "hop_daily_dev" RUNNING
+2026-11-30 12:13:03 "hop_daily_dev" TERMINATED SUCCESS
+(setup -> silver_refresh -> gold_refresh all green; catalog, schemas, volume, bronze/raw copies
+and landing files recreated from code; silver MVs and gold copy rebuilt)
 
-$ databricks bundle deploy -t prod --auto-approve
-Uploading bundle files to /Workspace/Users/deepaksinghal@cyntexa.com/.bundle/hungryhop_bundle/prod/files...
-Current Deployment Version: https://dbc-3de2c0ab-4a97.cloud.databricks.com/deployments/4186238793373895?version=1
-Created pipelines.hop_silver
-Created jobs.hop_daily
-Files: 21 uploaded, 0 deleted
-Resources: 2 created, 0 changed, 0 deleted, 0 unchanged
+$ databricks bundle validate --strict -t prod
+Validation OK!
+
+$ databricks bundle deploy -t prod 
+Current Deployment Version: https://dbc-3de2c0ab-4a97.cloud.databricks.com/deployments/4186238793373895?version=2
+Updated jobs.hop_daily
 
 $ databricks bundle run hop_daily -t prod
-Run URL: https://dbc-3de2c0ab-4a97.cloud.databricks.com/jobs/269687013017689/runs/105916087096318?o=7474644987270626
+Run URL: https://dbc-3de2c0ab-4a97.cloud.databricks.com/jobs/269687013017689/runs/650870206211716?o=7474644987270626
 
-2026-11-30 09:25:14 "hop_daily_prod" RUNNING
-2026-11-30 09:26:14 "hop_daily_prod" TERMINATED SUCCESS
+2026-11-30 12:14:32 "hop_daily_prod" RUNNING
+2026-11-30 12:16:03 "hop_daily_prod" TERMINATED SUCCESS
 
-Post-run verification (same data as hop.gold.orders_enriched, 14,960 rows):
-  hop_dev.gold.orders_enriched = 14,960 rows; silver = order_events_dedup, orders, orders_quarantine
-  hop_prod.gold.orders_enriched = 14,960 rows; silver = order_events_dedup, orders, orders_quarantine
-  gold copies are exact CTAS copies of hop.gold.orders_enriched (documented pragmatic compliance).
+Post-run verification (both target catalogs rebuilt entirely from code after being dropped):
+  hop_dev.gold.orders_enriched  = 14,960 rows; bidirectional EXCEPT vs hop.gold.orders_enriched = 0; hop_dev.silver.orders  = 14,960 rows
+  hop_prod.gold.orders_enriched = 14,960 rows; bidirectional EXCEPT vs hop.gold.orders_enriched = 0; hop_prod.silver.orders = 14,960 rows
+  Source copies verified: bronze.order_events 59,227 rows; raw.customers 2,000; raw.zones 25; raw.riders 300; landing restaurants_cdc 3 files (both targets).
+R15 conclusion: a dropped hop_dev/hop_prod catalog is fully recreated by re-deploying and running
+the bundle (setup bootstraps the catalog and sources, the silver pipeline rebuilds silver, R4
+rebuilds gold as an exact copy of hop.gold.orders_enriched).
